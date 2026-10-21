@@ -620,7 +620,10 @@ nm_wifi_ap_check_compatible(NMWifiAP *self, NMConnection *connection)
     }
 
     band = nm_setting_wireless_get_band(s_wireless);
-    if (band) {
+    if (nm_streq0(band, "no6")) {
+        if (nm_streq0(nm_wifi_freq_to_band_prop(priv->freq), "6GHz"))
+            return FALSE;
+    } else if (band) {
         const char *ap_band = nm_wifi_freq_to_band_prop(priv->freq);
 
         if (!nm_streq0(band, ap_band))
