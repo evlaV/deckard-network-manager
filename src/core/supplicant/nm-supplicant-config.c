@@ -378,6 +378,7 @@ wifi_freqs_to_string(const char *band)
     static const char *str_2ghz = NULL;
     static const char *str_5ghz = NULL;
     static const char *str_6ghz = NULL;
+    static const char *str_no6  = NULL;
     const char       **f_p;
     const char        *f;
 
@@ -387,6 +388,8 @@ wifi_freqs_to_string(const char *band)
         f_p = &str_2ghz;
     else if (nm_streq0(band, "6GHz"))
         f_p = &str_6ghz;
+    else if (nm_streq0(band, "no6"))
+        f_p = &str_no6;
     else {
         nm_assert_not_reached();
         return NULL;
@@ -404,13 +407,24 @@ again:
             freqs = nm_utils_wifi_2ghz_freqs();
         else if (f_p == &str_5ghz)
             freqs = nm_utils_wifi_5ghz_freqs();
-        else
+        else if (f_p == &str_6ghz)
             freqs = nm_utils_wifi_6ghz_freqs();
+        else
+            freqs = nm_utils_wifi_2ghz_freqs();
 
         for (i = 0; freqs[i]; i++) {
             if (i > 0)
                 nm_str_buf_append_c(&strbuf, ' ');
             nm_str_buf_append_printf(&strbuf, "%u", freqs[i]);
+        }
+
+        if (f_p == &str_no6) {
+            /* "no6" allows everything but 6 GHz: append the 5 GHz frequencies. */
+            freqs = nm_utils_wifi_5ghz_freqs();
+            for (i = 0; freqs[i]; i++) {
+                nm_str_buf_append_c(&strbuf, ' ');
+                nm_str_buf_append_printf(&strbuf, "%u", freqs[i]);
+            }
         }
 
         f = g_strdup(nm_str_buf_get_str(&strbuf));

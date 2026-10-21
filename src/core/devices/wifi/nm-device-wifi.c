@@ -3341,7 +3341,7 @@ ensure_hotspot_frequency(NMDeviceWifi *self, NMSettingWireless *s_wifi, NMWifiAP
     guint       l;
 
     nm_assert(ap);
-    nm_assert(NM_IN_STRSET(band, NULL, "a", "bg", "6GHz"));
+    nm_assert(NM_IN_STRSET(band, NULL, "a", "bg", "6GHz", "no6"));
 
     if (nm_wifi_ap_get_freq(ap))
         return;
