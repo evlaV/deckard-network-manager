@@ -3,6 +3,11 @@
 stages:
   - build
 
+variables:
+  # Have the runner chown the checkout to the job image's user (e.g. `builder`) rather than
+  # leaving it owned by root, so git doesn't complain about "dubious ownership".
+  FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
+
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
@@ -53,8 +58,6 @@ networkmanager_format:
     # The check compares against the upstream release tag
     GIT_DEPTH: 0
   script:
-    # The checkout belongs to the runner, not the image's build user
-    - git config --global --add safe.directory "${CI_PROJECT_DIR}"
     - sudo pacman -Sy --noconfirm --needed clang python
     - ./valve-ci/check-format.sh
   tags:
